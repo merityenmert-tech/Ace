@@ -129,6 +129,51 @@
             android:textColor="@color/text_muted"
             android:textSize="12sp" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Hazır sağlayıcı (adresi otomatik doldurur)"
+            android:textColor="@color/text_muted"
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/presetGroq"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Groq"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/presetOpenRouter"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="OpenRouter"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/presetOpenAI"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="OpenAI"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/presetGemini"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Gemini"
+                android:textSize="11sp" />
+        </LinearLayout>
+
         <EditText
             android:id="@+id/baseUrl"
             android:layout_width="match_parent"
@@ -216,7 +261,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Kod modeli (isteğe bağlı; kod isteklerinde bu model kullanılır)"
+            android:text="Güçlü model (isteğe bağlı): kod, ekran kontrolü ve çok adımlı işlerde otomatik kullanılır"
             android:textColor="@color/text_muted"
             android:textSize="12sp" />
 
@@ -224,7 +269,7 @@
             android:id="@+id/codeModel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="boş bırakırsan yukarıdaki model"
+            android:hint="boşsa yukarıdaki model; aynı sağlayıcıdan model adı yaz"
             android:inputType="text"
             android:textColor="@color/text"
             android:textColorHint="@color/text_muted" />

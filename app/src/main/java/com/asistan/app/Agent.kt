@@ -27,6 +27,13 @@ class Agent(context: Context) {
         ).any { n.contains(it) }
     }
 
+    /** Ekran kontrolü / çok adımlı işe benzeyen istekler güçlü modele gider. */
+    private fun looksLikeScreenTask(text: String): Boolean {
+        val n = AppTools.normalize(text)
+        return listOf("ekran", "tikla", "dokun", "kaydir", "sonra", "indir", "giris yap", "ayarlarindan", "bul ve")
+            .any { n.contains(it) }
+    }
+
     private fun systemPrompt(): String {
         val df = SimpleDateFormat("dd.MM.yyyy EEEE HH:mm", Locale("tr", "TR"))
         val short = SimpleDateFormat("dd.MM HH:mm", Locale("tr", "TR"))
@@ -87,11 +94,15 @@ class Agent(context: Context) {
         msgs.add(ChatMessage("user", userText))
 
         val tools = ToolRegistry.definitionsFor(ctx, userText)
-        val model = if (looksLikeCode(userText) && prefs.codeModel.isNotBlank()) prefs.codeModel else prefs.model
+        // Hızlı model günlük sohbet için; kod, ekran kontrolü ve çok adımlı işlerde güçlü model
+        // (Ayarlar → "Güçlü model"; boşsa normal model kullanılır).
+        val strong = prefs.codeModel.ifBlank { prefs.model }
+        var useStrong = looksLikeCode(userText) || looksLikeScreenTask(userText)
 
         var last = ""
         for (step in 0 until 10) {
             onStatus(if (step == 0) "Düşünüyor…" else "Devam ediyorum…")
+            val model = if (useStrong) strong else prefs.model
             val resp = llm.stream(msgs, tools, model, { listener?.onToken(it) }, onStatus)
             if (resp.toolCalls.isEmpty()) return resp.content.ifBlank { last }
             if (resp.content.isNotBlank()) last = resp.content
@@ -111,6 +122,7 @@ class Agent(context: Context) {
             for (tc in resp.toolCalls) {
                 onStatus(ToolRegistry.describe(tc.name, tc.arguments))
                 val result = ToolRegistry.execute(ctx, tc.name, tc.arguments).take(3500)
+                if (tc.name in ToolRegistry.screenTools) useStrong = true // ekran işine girildi: güçlü modele geç
                 msgs.add(ChatMessage("tool", result, toolCallId = tc.id))
             }
         }

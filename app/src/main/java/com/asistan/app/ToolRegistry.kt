@@ -104,7 +104,7 @@ object ToolRegistry {
         l
     }
 
-    private val screenTools = listOf("read_screen", "tap_text", "tap_index", "tap_xy", "type_text", "scroll", "press_key", "wait")
+    val screenTools = listOf("read_screen", "tap_text", "tap_index", "tap_xy", "type_text", "scroll", "press_key", "wait")
 
     /**
      * İsteğe göre daraltılmış araç listesi: her istekte tüm şemaları göndermek ücretsiz

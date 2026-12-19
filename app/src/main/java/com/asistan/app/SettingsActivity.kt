@@ -60,6 +60,22 @@ class SettingsActivity : AppCompatActivity() {
         speak.isChecked = prefs.speakReplies
         localMode.isChecked = prefs.localMode
         modelInfo.text = modelLabel(prefs)
+        fun preset(id: Int, url: String, fastModel: String?, note: String) {
+            findViewById<Button>(id).setOnClickListener {
+                baseUrl.setText(url)
+                if (fastModel != null) model.setText(fastModel)
+                Toast.makeText(this, note, Toast.LENGTH_LONG).show()
+            }
+        }
+        preset(R.id.presetGroq, "https://api.groq.com/openai/v1", "openai/gpt-oss-120b",
+            "Groq: çok hızlı. API anahtarını gir.")
+        preset(R.id.presetOpenRouter, "https://openrouter.ai/api/v1", null,
+            "OpenRouter: tek anahtarla hızlı + güçlü model. Model adlarını sağlayıcının listesinden yaz.")
+        preset(R.id.presetOpenAI, "https://api.openai.com/v1", null,
+            "OpenAI: model adını yaz.")
+        preset(R.id.presetGemini, "https://generativelanguage.googleapis.com/v1beta/openai", null,
+            "Gemini: model adını yaz.")
+
         val confirmActions = findViewById<CheckBox>(R.id.confirmActions)
         val continuous = findViewById<CheckBox>(R.id.continuous)
         val codeModel = findViewById<EditText>(R.id.codeModel)
