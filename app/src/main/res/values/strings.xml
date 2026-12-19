@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Asistan</string>
+    <string name="plans">Planlar</string>
+    <string name="settings">Ayarlar</string>
+    <string name="send">Gönder</string>
+    <string name="type_message">Bir şey yaz…</string>
+    <string name="search_menu_title">Ara</string>
+    <string name="a11y_description">Asistan\'ın ekranı okuyup senin isteğinle dokunma, yazma, kaydırma ve geri/ana ekran gibi işlemleri yapabilmesi için gerekir. Şifre alanlarını okumaz ve yazmaz.</string>
+</resources>

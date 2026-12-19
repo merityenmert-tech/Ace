@@ -1,0 +1,65 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.asistan.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.asistan.app"
+        minSdk 26
+        targetSdk 35
+        versionCode 3
+        versionName "0.3"
+
+        ndk {
+            // Yerel model kütüphanesi her ABI için onlarca MB; telefonlar için arm64 yeterli.
+            abiFilters 'arm64-v8a'
+        }
+    }
+
+    // Sabit imza: her derleme aynı anahtarla imzalanır, böylece telefonda
+    // eski sürümün üzerine güncelleme her zaman sorunsuz kurulur.
+    signingConfigs {
+        asistan {
+            storeFile file('asistan.keystore')
+            storePassword 'asistan123'
+            keyAlias 'asistan'
+            keyPassword 'asistan123'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.asistan
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.asistan
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    lint {
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.13.1'
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
+    // Telefonda çalışan yerel dil modeli (MediaPipe LLM Inference)
+    implementation 'com.google.mediapipe:tasks-genai:0.10.24'
+}
