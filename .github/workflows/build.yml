@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -37,3 +40,13 @@ jobs:
         with:
           name: Asistan-APK
           path: Asistan-0.3.apk
+
+      # APK'yı Releases sayfasına koy: telefondan doğrudan indirilebilir.
+      - name: Release oluştur
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "v0.3.${{ github.run_number }}" Asistan-0.3.apk \
+            --title "Asistan 0.3 (derleme ${{ github.run_number }})" \
+            --notes "Sabit imzalı APK. Eski sürümün üzerine kurulur (0.2'den geçerken bir kez kaldırman gerekir)." \
+            --latest
