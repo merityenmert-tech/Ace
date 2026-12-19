@@ -1,6 +1,7 @@
 package com.asistan.app
 
 import android.Manifest
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -82,6 +83,9 @@ class FaceService : Service() {
     private lateinit var params: WindowManager.LayoutParams
     private lateinit var engine: AssistantEngine
     private var overlayAdded = false
+    private var sizeAnim: ValueAnimator? = null
+    private var screenWork = false
+    private val shrinkRun = Runnable { applySize() }
 
     private val main = Handler(Looper.getMainLooper())
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -144,6 +148,7 @@ class FaceService : Service() {
         }
         Confirmer.handler = myConfirm
         showBubble("Merhaba! Bana dokun ve konuş.")
+        setState(FaceView.State.IDLE)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -158,6 +163,7 @@ class FaceService : Service() {
         running = false
         if (Confirmer.handler === myConfirm) Confirmer.handler = null
         job?.cancel()
+        sizeAnim?.cancel()
         scope.cancel()
         main.removeCallbacksAndMessages(null)
         try { recognizer?.destroy() } catch (_: Exception) {}
@@ -235,7 +241,7 @@ class FaceService : Service() {
 
     @SuppressLint("ClickableViewAccessibility")
     private fun buildOverlay() {
-        val size = dp(prefs.faceSizeDp)
+        val size = dp(prefs.faceBigDp)
         face = FaceView(this)
         face.layoutParams = LinearLayout.LayoutParams(size, size)
 
@@ -365,6 +371,46 @@ class FaceService : Service() {
     private fun setState(s: FaceView.State) {
         state = s
         face.state = s
+        main.removeCallbacks(shrinkRun)
+        if (s == FaceView.State.IDLE) main.postDelayed(shrinkRun, 4000) else applySize()
+    }
+
+    /**
+     * Boyut: konuşurken/dinlerken büyük; iş bitince birkaç saniye sonra kendiliğinden küçülür.
+     * Başka bir uygulamanın ekranını kontrol ederken köşede küçük kalır ki ekranı kapatmasın.
+     */
+    private fun applySize() {
+        val big = dp(prefs.faceBigDp)
+        val small = dp(prefs.faceSizeDp)
+        val target = when {
+            pendingConfirm != null -> big
+            state == FaceView.State.IDLE -> small
+            screenWork && state != FaceView.State.LISTENING -> small
+            else -> big
+        }
+        animateFace(target)
+    }
+
+    private fun animateFace(target: Int) {
+        if (!overlayAdded) return
+        val from = face.layoutParams.width
+        if (from == target) return
+        sizeAnim?.cancel()
+        sizeAnim = ValueAnimator.ofInt(from, target).apply {
+            duration = 260
+            addUpdateListener { a ->
+                val v = a.animatedValue as Int
+                val lp = face.layoutParams
+                lp.width = v
+                lp.height = v
+                face.layoutParams = lp
+                val dm = resources.displayMetrics
+                params.x = params.x.coerceIn(0, (dm.widthPixels - v).coerceAtLeast(0))
+                params.y = params.y.coerceIn(0, (dm.heightPixels - v).coerceAtLeast(0))
+                try { wm.updateViewLayout(root, params) } catch (_: Exception) {}
+            }
+            start()
+        }
     }
 
     private fun showBubble(text: String, sticky: Boolean = false) {
@@ -528,6 +574,7 @@ class FaceService : Service() {
         }
 
         engine.recordMessage("Ben", "Sohbet", text, true)
+        screenWork = false
         setState(FaceView.State.THINKING)
         chunker.reset()
         replyBuf.setLength(0)
@@ -547,6 +594,15 @@ class FaceService : Service() {
 
                 override fun onToolStart() {
                     main.post { chunker.flush() }
+                }
+
+                override fun onTool(name: String) {
+                    if (name in ToolRegistry.screenTools) {
+                        main.post {
+                            screenWork = true
+                            applySize()
+                        }
+                    }
                 }
             }
             val reply = try {
@@ -587,6 +643,7 @@ class FaceService : Service() {
             pendingConfirm = d
             showBubble(question, sticky = true)
             confirmRow.visibility = View.VISIBLE
+            applySize()
             speak(question)
         }
         val listenJob = scope.launch {
@@ -611,6 +668,7 @@ class FaceService : Service() {
             cancelListening()
             confirmRow.visibility = View.GONE
             pendingConfirm = null
+            applySize()
             showBubble(if (result) "Tamam ✔" else "İptal edildi", sticky = true)
         }
         return result

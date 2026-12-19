@@ -4,4 +4,6 @@ package com.asistan.app
 interface AgentListener {
     fun onToken(text: String) {}
     fun onToolStart() {}
+    /** Her araç çalışmadan önce adıyla çağrılır. */
+    fun onTool(name: String) {}
 }

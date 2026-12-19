@@ -121,6 +121,7 @@ class Agent(context: Context) {
             listener?.onToolStart()
             for (tc in resp.toolCalls) {
                 onStatus(ToolRegistry.describe(tc.name, tc.arguments))
+                listener?.onTool(tc.name)
                 val result = ToolRegistry.execute(ctx, tc.name, tc.arguments).take(3500)
                 if (tc.name in ToolRegistry.screenTools) useStrong = true // ekran işine girildi: güçlü modele geç
                 msgs.add(ChatMessage("tool", result, toolCallId = tc.id))

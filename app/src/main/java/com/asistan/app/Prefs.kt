@@ -91,7 +91,13 @@ class Prefs(context: Context) {
         get() = sp.getInt("faceY", -1)
         set(v) = sp.edit().putInt("faceY", v).apply()
 
+    /** Boştaki (küçük) yüz boyutu. */
     var faceSizeDp: Int
-        get() = sp.getInt("faceSizeDp", 88)
+        get() = sp.getInt("faceSizeDp", 76)
         set(v) = sp.edit().putInt("faceSizeDp", v).apply()
+
+    /** Konuşurken/dinlerken (büyük) yüz boyutu. */
+    var faceBigDp: Int
+        get() = sp.getInt("faceBigDp", 170)
+        set(v) = sp.edit().putInt("faceBigDp", v).apply()
 }
